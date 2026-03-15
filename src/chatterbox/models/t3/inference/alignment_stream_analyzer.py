@@ -78,6 +78,9 @@ class AlignmentStreamAnalyzer:
             if isinstance(output, tuple) and len(output) > 1 and output[1] is not None:
                 step_attention = output[1].cpu()  # (B, n_heads, T0, Ti)
                 self.last_aligned_attns[buffer_idx] = step_attention[0, head_idx]  # (T0, Ti)
+        # 🔧 force eager attention BEFORE enabling attentions
+        if hasattr(tfmr, "set_attn_implementation"):
+            tfmr.set_attn_implementation("eager")
 
         target_layer = tfmr.layers[layer_idx].self_attn
         # Register hook and store the handle
